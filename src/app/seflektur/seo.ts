@@ -5,6 +5,7 @@ import { corporateHref,type CorporateLocale } from "@/lib/corporate-routes";
 import { corporateSections } from "@/lib/corporate-routes";
 import { internationalCopy } from "@/lib/languages";
 import { translate } from "@/lib/corporate-locale";
+import { servicePages } from "./hizmetler/service-pages";
 
 export const seflekSiteUrl = "https://www.seflektur.com";
 
@@ -105,14 +106,6 @@ export function createCorporateMetadata({
   };
 }
 
-const serviceNames = [
-  "Personel Servisi",
-  "Okul Servisi",
-  "VIP Transfer",
-  "Kurumsal Taşımacılık",
-  "Turizm ve Organizasyon Taşımacılığı"
-];
-
 export function localizedCorporateMetadata(locale:Exclude<CorporateLocale,"tr">,section?:keyof typeof corporateSections){
   const copy=internationalCopy[locale];
   const titles={services:"Hizmetler",fleet:"Filo",contact:"İletişim",vip:"VIP Araçlar",privileges:"Ayrıcalıklar",standards:"Belgeler ve Standartlar",references:"Referanslar"};
@@ -162,11 +155,14 @@ export function createOrganizationJsonLd(content: SiteContent) {
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Şeflek Tur Ulaşım Hizmetleri",
-      itemListElement: serviceNames.map((name) => ({
+      itemListElement: servicePages.map(({ slug, title, intro }) => ({
         "@type": "Offer",
         itemOffered: {
           "@type": "Service",
-          name,
+          "@id": `${seflekSiteUrl}/seflektur/hizmetler/${slug}#service`,
+          url: `${seflekSiteUrl}/seflektur/hizmetler/${slug}`,
+          name: title,
+          description: intro,
           areaServed: "İstanbul"
         }
       }))

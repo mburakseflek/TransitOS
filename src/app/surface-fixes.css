@@ -66,13 +66,14 @@
 .new-site-page.corp-v2 .corp-v2-service-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:24px !important; }
 .new-site-page.corp-v2 .corp-v2-service-card { grid-column:auto !important; min-height:280px; }
 .new-site-page.corp-v2 .corp-v2-service-card:last-child:nth-child(odd) { grid-column:1/-1 !important; }
-.welcome-intro { position:fixed; inset:0; z-index:2000; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:24px; background:#101820; color:#fff; animation:welcome-enter 250ms ease-out; }
-.welcome-intro img { width:220px; height:auto; animation:welcome-enter 500ms ease-out; }
+.welcome-intro { position:fixed; inset:auto max(1rem,env(safe-area-inset-right)) max(5.5rem,calc(env(safe-area-inset-bottom) + 4rem)) auto; z-index:100; max-inline-size:calc(100% - 2rem); padding:.65rem 1rem; border-radius:.65rem; pointer-events:none; background:#101820; color:#fff; animation:welcome-enter 200ms ease-out; }
+.corp-v2-service-list .corp-v2-service-shortcut { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:14px; min-block-size:64px; padding:.5rem .35rem; border-bottom:1px solid var(--v2-line); text-decoration:none; font-weight:650; transition:background-color 160ms ease; }
+.corp-v2-service-list .corp-v2-service-shortcut:hover { background:rgba(127,127,127,.1); }
+.corp-v2-service-list .corp-v2-service-shortcut:focus-visible { outline:2px solid var(--v2-red); outline-offset:-2px; }
 .welcome-intro span { color:#e5edf5; font-size:1rem; }
-.welcome-intro button { position:absolute; right:24px; bottom:max(24px,env(safe-area-inset-bottom)); min-height:44px; padding:10px 20px; color:#fff; background:#24384b; border:1px solid #5c7185; border-radius:10px; cursor:pointer; }
+.route-loader.show { inset: auto 1rem max(1rem,env(safe-area-inset-bottom)) auto !important; background:transparent !important; padding:0 !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; pointer-events:none !important; max-inline-size:calc(100% - 2rem); }
 @keyframes welcome-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
 @media(max-width:640px) {
   .new-site-page.corp-v2 .corp-v2-service-grid { grid-template-columns:minmax(0,1fr) !important; }
-  .welcome-intro img { width:170px; }
 }
 @media(prefers-reduced-motion:reduce) { .welcome-intro { display:none; } }

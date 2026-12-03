@@ -98,8 +98,15 @@ export default async function HomeView({ locale = "tr" }: { locale?: CorporateLo
           </Link>
         </div>
         <div className="corp-v2-service-list" aria-label={t("Şeflek Tur hizmet alanları")}>
-          {["Kurumsal personel taşımacılığı", "Okul ve öğrenci servisi", "Havalimanı ve VIP transfer", "Turizm ve organizasyon ulaşımı"].map((service) => (
-            <div key={t(service)}><CheckCircle2 size={19} aria-hidden="true" /><span>{t(service)}</span></div>
+          {[
+            ["Kurumsal personel taşımacılığı", "personel-servisi"],
+            ["Okul ve öğrenci servisi", "okul-servisi"],
+            ["Havalimanı ve VIP transfer", "havalimani-transferi"],
+            ["Turizm ve organizasyon ulaşımı", "turizm-organizasyon"]
+          ].map(([service, slug]) => (
+            <Link className="corp-v2-service-shortcut" key={slug} href={locale === "tr" ? `/seflektur/hizmetler/${slug}` : corporateHref(locale, slug === "havalimani-transferi" ? "/seflektur/vip" : "/seflektur/hizmetler")} prefetch={false}>
+              <CheckCircle2 size={19} aria-hidden="true" /><span>{t(service)}</span><ArrowRight size={17} aria-hidden="true" />
+            </Link>
           ))}
           <div><MapPinned size={19} aria-hidden="true" /><span>{t("İstanbul merkezli planlama ve destek")}</span></div>
         </div>

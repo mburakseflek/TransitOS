@@ -16,9 +16,7 @@ export function WelcomeIntro({ copy = {} }: { locale?: CorporateLocale; copy?:Re
     return () => window.clearTimeout(timer);
   }, []);
   if (!visible) return null;
-  return <div className="welcome-intro" aria-label="Şeflek Tur karşılama">
-    <img src="/seflek-logo-white.png" alt="Şeflek Tur" width="236" height="92" />
+  return <div className="welcome-intro" aria-hidden="true">
     <span>{copy["Yolculuğunuz güvenle başlar."] || "Yolculuğunuz güvenle başlar."}</span>
-    <button type="button" onClick={() => setVisible(false)}>{copy["Geç"] || "Geç"}</button>
   </div>;
 }

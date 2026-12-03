@@ -24,6 +24,14 @@ async function main(){
    for(const [lang,url]of Object.entries(corporateAlternates(path)))assert.ok(html.includes(`hrefLang="${lang}" href="${url}"`),`Alternate ${lang}: ${localPath}`);
    assert.equal((html.match(/<h1\b/g)||[]).length,1,localPath);
    assert.ok(!html.includes('Sayfa görüntülenemedi'),localPath);
+   if(localPath==='/seflektur'){
+    for(const slug of ['personel-servisi','okul-servisi','havalimani-transferi','turizm-organizasyon'])
+     assert.ok(html.includes(`href="/seflektur/hizmetler/${slug}"`),`Homepage service link: ${slug}`);
+    const schemas=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(match=>JSON.parse(match[1]));
+    const catalog=schemas.find(schema=>schema.hasOfferCatalog)?.hasOfferCatalog;
+    assert.equal(catalog?.itemListElement.length,5);
+    for(const offer of catalog.itemListElement)assert.equal(offer.itemOffered['@id'],offer.itemOffered.url+'#service');
+   }
    for(const script of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))JSON.parse(script[1]);
    count++;
   }

@@ -24,7 +24,6 @@ export function RouteLoadingOverlay() {
 
   function beginLoading() {
     clearTimers();
-    document.body.dataset.navigationPending = "true";
     setProgress(0);
     delayTimer.current = window.setTimeout(() => {
       setVisible(true);
@@ -61,6 +60,7 @@ export function RouteLoadingOverlay() {
       if (!link || link.target || link.hasAttribute("download") || link.href.startsWith("mailto:") || link.href.startsWith("tel:")) return;
       if (link.origin !== window.location.origin) return;
       if (link.pathname === window.location.pathname && link.search === window.location.search) return;
+      if (/^\/(seflektur|tr|eng|de|es|it|fr|zh)(\/|$)/.test(window.location.pathname)) return;
       beginLoading();
     }
 

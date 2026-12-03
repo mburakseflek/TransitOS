@@ -4,6 +4,14 @@ import { readSessionToken } from "@/lib/auth";
 import { languages } from "@/lib/languages";
 
 export async function proxy(request: NextRequest) {
+  if (/\.php(?:\/|$)/i.test(request.nextUrl.pathname)) {
+    return new NextResponse("Not found", {status:404,headers:{"X-Robots-Tag":"noindex","Cache-Control":"no-store"}});
+  }
+  const publicLocale=request.nextUrl.pathname.split("/")[1];
+  if(publicLocale==="seflektur"||languages.some(item=>item.code===publicLocale)){
+    const requestHeaders=new Headers(request.headers);requestHeaders.set("x-corporate-locale",publicLocale==="seflektur"?"tr":publicLocale);
+    return NextResponse.next({request:{headers:requestHeaders}});
+  }
   if (request.nextUrl.pathname === "/") {
     const preferred = request.cookies.get("site_language")?.value;
     const language = request.headers.get("accept-language")?.split(",")[0]?.toLowerCase() || "tr";
@@ -30,6 +38,11 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/",
+    "/:path*.php",
+    "/seflektur/:path*",
+    "/tr/:path*", "/eng/:path*", "/de/:path*", "/es/:path*", "/it/:path*", "/fr/:path*", "/zh/:path*",
+    "/history/:path*",
+    "/transitos/history/:path*",
     "/dashboard/:path*",
     "/projects/:path*",
     "/vehicles/:path*",

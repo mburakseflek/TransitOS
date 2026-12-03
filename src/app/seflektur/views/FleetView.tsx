@@ -14,7 +14,7 @@ export default async function FleetView({ locale = "tr" }: { locale?: CorporateL
 
   return (
     <main lang={locale === "eng" ? "en" : locale === "zh" ? "zh-Hans" : locale} className="new-site-page paged-site corp-v2">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localizeCorporateJsonLd(createServiceJsonLd({ name: "Kurumsal Servis Filosu", description: "İstanbul personel, okul ve turizm taşımacılığı için farklı kapasitelere sahip kurumsal araç filosu.", path: "/seflektur/filo", image: "/site-media/hero-fleet.png", serviceTypes: ["Kurumsal filo planlama", "Personel servis aracı", "Turizm aracı"] }), locale)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdStringify(localizeCorporateJsonLd(createServiceJsonLd({ name: "Kurumsal Servis Filosu", description: "İstanbul personel, okul ve turizm taşımacılığı için farklı kapasitelere sahip kurumsal araç filosu.", path: "/seflektur/filo", image: "/site-media/hero-fleet.png", serviceTypes: ["Kurumsal filo planlama", "Personel servis aracı", "Turizm aracı"] }), locale)) }} />
       <SiteHeader locale={locale} />
       <PageHero locale={locale}
         eyebrow={t("Beyaz filo standardı")}
@@ -45,3 +45,4 @@ export default async function FleetView({ locale = "tr" }: { locale?: CorporateL
 }
 
 import { DesignBlocks } from "../DesignBlocks";
+import { jsonLdStringify } from "@/lib/corporate-seo";

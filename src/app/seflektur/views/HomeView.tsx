@@ -65,7 +65,7 @@ export default async function HomeView({ locale = "tr" }: { locale?: CorporateLo
     <main lang={locale === "eng" ? "en" : locale === "zh" ? "zh-Hans" : locale} className="new-site-page paged-site home-site-page corp-v2">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(localizeCorporateJsonLd(createHomePageJsonLd(), locale)) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdStringify(localizeCorporateJsonLd(createHomePageJsonLd(), locale)) }}
       />
       <SiteHeader locale={locale} />
 
@@ -233,3 +233,4 @@ export default async function HomeView({ locale = "tr" }: { locale?: CorporateLo
 }
 
 import { DesignBlocks } from "../DesignBlocks";
+import { jsonLdStringify } from "@/lib/corporate-seo";

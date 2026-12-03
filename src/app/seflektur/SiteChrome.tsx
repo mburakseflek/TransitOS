@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { ArrowRight, Phone } from "lucide-react";
 import { WhatsAppIcon } from "@/app/components/WhatsAppIcon";
@@ -85,7 +86,7 @@ export function PageHero({
       </div>
       {imageUrl ? (
         <div className="corp-v2-hero-visual">
-          <img src={imageUrl} alt={imageAlt ?? title} width="1280" height="960" decoding="async" fetchPriority="high" />
+          <Image src={imageUrl} alt={imageAlt ?? title} width={1800} height={1013} sizes="(max-width: 900px) 100vw, 60vw" priority unoptimized={!imageUrl.startsWith("/")||imageUrl.startsWith("//")} />
           <div className="corp-v2-image-note"><span>{t("Şeflek Tur")}</span><strong>{t("Güvenli ulaşım, kontrollü operasyon.")}</strong></div>
         </div>
       ) : null}

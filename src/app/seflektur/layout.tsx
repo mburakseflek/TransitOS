@@ -18,11 +18,11 @@ export default async function SeflekTurLayout({ children }: { children: ReactNod
       <style>{appearanceCss(content.appearance)}</style>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(createOrganizationJsonLd(content)) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdStringify(createOrganizationJsonLd(content)) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdStringify(websiteJsonLd) }}
       />
       <SiteVisitTracker />
       <WelcomeIntro />
@@ -31,3 +31,4 @@ export default async function SeflekTurLayout({ children }: { children: ReactNod
     </>
   );
 }
+import { jsonLdStringify } from "@/lib/corporate-seo";

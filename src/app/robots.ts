@@ -4,8 +4,11 @@ export default function robots(): MetadataRoute.Robots {
   const privatePaths = [
     "/api/",
     "/login",
-    "/site-admin/",
-    "/transitos/",
+    "/site-admin",
+    "/transitos",
+    "/history",
+    "/maintenance",
+    "/anket/",
     "/dashboard",
     "/projects",
     "/routes",

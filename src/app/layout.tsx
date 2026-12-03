@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import { headers } from "next/headers";
+import { languageTags } from "@/lib/corporate-seo";
+import type { CorporateLocale } from "@/lib/corporate-routes";
 import { CorporateTransitOSEntry } from "@/app/components/CorporateTransitOSEntry";
 import { InteractionGuards } from "@/app/components/InteractionGuards";
 import { InteractionEffects } from "@/app/components/InteractionEffects";
@@ -42,9 +45,11 @@ export const viewport: Viewport = {
   themeColor: "#F6F9FC"
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const locale=(await headers()).get("x-corporate-locale")||"tr";
+  const language=languageTags[locale as CorporateLocale]||"tr-TR";
   return (
-    <html lang="tr" className="light" style={{ colorScheme: "light" }}>
+    <html lang={language} className="light" style={{ colorScheme: "light" }}>
       <body>
         <RuntimeRecovery />
         <CorporateTransitOSEntry />

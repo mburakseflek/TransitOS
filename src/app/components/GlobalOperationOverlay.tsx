@@ -101,6 +101,7 @@ export function GlobalOperationOverlay() {
     };
   }, []);
 
+  if (!visible) return null;
   return (
     <div
       className="global-operation-overlay"

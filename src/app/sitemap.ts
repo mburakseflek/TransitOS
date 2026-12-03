@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
 import { readSiteContent } from "@/lib/site-content";
+import { servicePages } from "@/app/seflektur/hizmetler/service-pages";
+import { corporateAlternates } from "@/lib/corporate-seo";
+import { corporateSections } from "@/lib/corporate-routes";
 
 const siteUrl = "https://www.seflektur.com";
 
@@ -27,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((page) => Boolean(page.slug))
     .map((page) => `/seflektur/sayfa/${page.slug}`);
 
-  const routes = Array.from(new Set([...staticCorporateRoutes, ...customRoutes]));
+  const routes = Array.from(new Set([...staticCorporateRoutes, ...servicePages.map(service=>`/seflektur/hizmetler/${service.slug}`), ...customRoutes]));
   for (const locale of ["eng", "de", "es", "it", "fr", "zh"]) {
     for (const section of ["services", "fleet", "contact", "vip", "privileges", "standards", "references"]) routes.push(`/${locale}/${section}`);
   }
@@ -39,11 +42,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/seflektur/transitos": [`${siteUrl}/site-media/transitos-mobile.png`]
   };
 
-  return routes.map((route) => ({
+  return routes.map((route) => {
+    const section=route.split("/")[2];
+    const trPath=route.startsWith("/seflektur")?route:section?`/seflektur/${corporateSections[section as keyof typeof corporateSections]}`:"/seflektur";
+    return ({
     url: `${siteUrl}${route}`,
-    images: routeImages[route],
+    images: routeImages[trPath],
+    alternates:{languages:corporateAlternates(trPath)},
     changeFrequency: route === "/" || route === "/seflektur" ? "weekly" : "monthly",
     priority: route === "/seflektur" ? 1 : ["/seflektur/hizmetler", "/seflektur/teklif", "/seflektur/iletisim"].includes(route) ? 0.85 : 0.7
-  }));
+  });});
 }
 

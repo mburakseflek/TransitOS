@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { submitCarrierApplication } from "@/app/site-actions";
 import { createCorporateMetadata } from "@/app/seflektur/seo";
+import { PublicLeadControls } from "../PublicLeadControls";
 
 export const metadata = createCorporateMetadata({
   title: "Şeflek Tur Taşımacı Başvurusu | İstanbul Servis İş Ortaklığı",
@@ -10,7 +11,7 @@ export const metadata = createCorporateMetadata({
   path: "/seflektur/tasimacilar"
 });
 
-export default async function CarrierApplicationPage({ searchParams }: { searchParams?: Promise<{ sent?: string }> }) {
+export default async function CarrierApplicationPage({ searchParams }: { searchParams?: Promise<{ sent?: string;error?:string }> }) {
   const params = await searchParams;
   const sent = params?.sent === "1";
 
@@ -27,45 +28,46 @@ export default async function CarrierApplicationPage({ searchParams }: { searchP
           {sent ? (
             <div className="success-note">
               <CheckCircle2 size={20} />
-              Başvurunuz alındı. Yönetici panelinde görüntülenebilir.
+              Başvurunuz alındı. Uygun iş birliği ihtiyaçlarında ekibimiz sizinle iletişime geçebilir.
             </div>
           ) : null}
+          {params?.error==="validation"?<p role="alert">Lütfen firma, yetkili kişi ve telefon bilgilerinizi kontrol edin.</p>:null}
         </div>
 
         <form className="site-form-card" action={submitCarrierApplication}>
           <label>
             Firma / şahıs adı
-            <input name="companyName" required placeholder="Örn. ABC Turizm" />
+            <input name="companyName" minLength={2} maxLength={180} autoComplete="organization" required placeholder="Örn. ABC Turizm" />
           </label>
           <label>
             Yetkili kişi
-            <input name="authorizedPerson" required placeholder="Ad Soyad" />
+            <input name="authorizedPerson" minLength={2} maxLength={180} autoComplete="name" required placeholder="Ad Soyad" />
           </label>
           <label>
             Telefon
-            <input name="phone" required placeholder="+90 (5xx) xxx xx xx" />
+            <input name="phone" type="tel" autoComplete="tel" minLength={7} maxLength={40} required placeholder="+90 (5xx) xxx xx xx" />
           </label>
           <label>
             E-posta
-            <input name="email" type="email" placeholder="ornek@firma.com" />
+            <input name="email" type="email" maxLength={254} autoComplete="email" placeholder="ornek@firma.com" />
           </label>
           <label>
             Çalışma bölgesi
-            <input name="city" placeholder="İstanbul Avrupa Yakası, Beylikdüzü..." />
+            <input name="city" maxLength={160} placeholder="İstanbul Avrupa Yakası, Beylikdüzü..." />
           </label>
           <label>
             Araç sayısı
-            <input name="vehicleCount" placeholder="Örn. 3" />
+            <input name="vehicleCount" maxLength={40} placeholder="Örn. 3" />
           </label>
           <label className="wide">
             Araç tipleri
-            <textarea name="vehicleTypes" rows={3} placeholder="Sprinter 16+1, Crafter, Transit..." />
+            <textarea name="vehicleTypes" maxLength={1500} rows={3} placeholder="Sprinter 16+1, Crafter, Transit..." />
           </label>
           <label className="wide">
             Not
-            <textarea name="note" rows={4} placeholder="Çalışma saatleri, uygun bölgeler, belge durumu..." />
+            <textarea name="note" maxLength={3000} rows={4} placeholder="Çalışma saatleri, uygun bölgeler, belge durumu..." />
           </label>
-          <button className="site-primary" type="submit">Başvuruyu gönder</button>
+          <PublicLeadControls label="Başvuruyu gönder"/>
         </form>
       </section>
     </main>

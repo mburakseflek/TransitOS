@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 export function SiteVisitTracker() {
   useEffect(() => {
-    if (navigator.doNotTrack === "1") return;
+    if (navigator.doNotTrack === "1" || window.self !== window.top) return;
 
     const controller = new AbortController();
     void fetch("/api/site/visit", {

@@ -5,20 +5,24 @@ import bcrypt from "bcryptjs";
 import { createSessionToken } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { recordAudit } from "@/lib/audit";
+import { safeInternalPath } from "@/lib/safe-navigation";
 
 const loginSchema = z.object({
   role: z.enum(["MANAGER", "SITE_MODERATOR", "SERVICE_SUPERVISOR", "SUBCONTRACTOR", "PROJECT_OWNER"]),
-  loginId: z.string().min(1),
-  password: z.string().min(1),
-  next: z.string().optional()
+  loginId: z.string().min(1).max(160),
+  password: z.string().min(1).max(256),
+  next: z.string().max(2048).optional()
 });
 
 export async function POST(request: Request) {
   const contentType = request.headers.get("content-type") ?? "";
   const isFormSubmit = contentType.includes("application/x-www-form-urlencoded") || contentType.includes("multipart/form-data");
-  const rawBody = isFormSubmit
-    ? Object.fromEntries((await request.formData()).entries())
-    : await request.json();
+  const origin=request.headers.get("origin");
+  if(origin&&origin!==new URL(request.url).origin)return NextResponse.json({message:"Geçersiz istek."},{status:403});
+  if(Number(request.headers.get("content-length")||0)>16384)return NextResponse.json({message:"İstek çok büyük."},{status:413});
+  let rawBody:unknown;
+  try{rawBody=isFormSubmit?Object.fromEntries((await request.formData()).entries()):await request.json();}
+  catch{return NextResponse.json({message:"Geçersiz istek."},{status:400});}
   const body = loginSchema.safeParse(rawBody);
   if (!body.success) {
     return loginFailure(request, isFormSubmit, "Eksik bilgi.");
@@ -136,7 +140,7 @@ async function findUserByLoginId(loginId: string) {
 }
 
 function safeNextPath(next?: string) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/transitos/dashboard";
+  return safeInternalPath(next);
 }
 
 function loginSuccess(request: Request, isFormSubmit: boolean, next: string) {

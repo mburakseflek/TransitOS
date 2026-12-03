@@ -20,7 +20,7 @@ export default async function VipView({ locale = "tr" }: { locale?: CorporateLoc
 
   return (
     <main lang={locale === "eng" ? "en" : locale === "zh" ? "zh-Hans" : locale} className="new-site-page paged-site corp-v2">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localizeCorporateJsonLd(structuredData, locale)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdStringify(localizeCorporateJsonLd(structuredData, locale)) }} />
       <SiteHeader locale={locale} />
       <PageHero locale={locale}
         eyebrow={t("VIP yolculuk")}
@@ -51,3 +51,4 @@ export default async function VipView({ locale = "tr" }: { locale?: CorporateLoc
 }
 
 import { DesignBlocks } from "../DesignBlocks";
+import { jsonLdStringify } from "@/lib/corporate-seo";

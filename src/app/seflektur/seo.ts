@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import type { SiteContent } from "@/lib/site-content";
+import { corporateAlternates,keywordGroups,languageTags } from "@/lib/corporate-seo";
+import { corporateHref,type CorporateLocale } from "@/lib/corporate-routes";
+import { corporateSections } from "@/lib/corporate-routes";
+import { internationalCopy } from "@/lib/languages";
+import { translate } from "@/lib/corporate-locale";
 
 export const seflekSiteUrl = "https://www.seflektur.com";
 
@@ -26,32 +31,31 @@ type CorporateMetadataInput = {
   description?: string;
   path?: string;
   image?: string;
+  locale?: CorporateLocale;
 };
 
 export function createCorporateMetadata({
   title = defaultSeflekTitle,
   description = defaultSeflekDescription,
   path = "/",
-  image = "/og-image.jpg"
+  image = "/og-image.jpg",
+  locale = "tr"
 }: CorporateMetadataInput = {}): Metadata {
   const canonicalPath = path.startsWith("/") ? path : `/${path}`;
-  const canonicalUrl = new URL(canonicalPath, seflekSiteUrl).toString();
+  const canonicalUrl = new URL(corporateHref(locale,canonicalPath), seflekSiteUrl).toString();
 
   return {
     metadataBase: new URL(seflekSiteUrl),
     title,
     description,
-    keywords: seflekKeywords,
+    keywords: locale==="tr" ? keywordGroups[canonicalPath]||seflekKeywords : ["Şeflek Tur"],
     alternates: {
       canonical: canonicalUrl,
-      languages: {
-        "tr-TR": canonicalUrl,
-        "x-default": canonicalUrl
-      }
+      languages: corporateAlternates(canonicalPath)
     },
     openGraph: {
       type: "website",
-      locale: "tr_TR",
+      locale: languageTags[locale].replace("-","_"),
       siteName: "Şeflek Tur",
       title,
       description,
@@ -61,7 +65,7 @@ export function createCorporateMetadata({
           url: image,
           width: 1200,
           height: 630,
-          alt: "Şeflek Tur İstanbul personel servisi, okul servisi ve VIP transfer hizmetleri"
+          alt: title
         }
       ]
     },
@@ -109,6 +113,13 @@ const serviceNames = [
   "Turizm ve Organizasyon Taşımacılığı"
 ];
 
+export function localizedCorporateMetadata(locale:Exclude<CorporateLocale,"tr">,section?:keyof typeof corporateSections){
+  const copy=internationalCopy[locale];
+  const titles={services:"Hizmetler",fleet:"Filo",contact:"İletişim",vip:"VIP Araçlar",privileges:"Ayrıcalıklar",standards:"Belgeler ve Standartlar",references:"Referanslar"};
+  const description=section==="services"?copy.items.join(" · "):section==="fleet"?copy.fleetBody:section==="contact"?copy.body:section==="vip"?`${copy.items[2]}. ${copy.note}`:section?`${translate(locale,titles[section])}. ${copy.intro}`:copy.intro;
+  return createCorporateMetadata({locale,title:`${section?translate(locale,titles[section]):copy.title} | Şeflek Tur`,description,path:section?`/seflektur/${corporateSections[section]}`:"/seflektur"});
+}
+
 export function createOrganizationJsonLd(content: SiteContent) {
   const telephone = isPlaceholder(content.contactPhone) ? undefined : content.contactPhone;
   const email = isPlaceholder(content.contactEmail) ? undefined : content.contactEmail;
@@ -116,7 +127,7 @@ export function createOrganizationJsonLd(content: SiteContent) {
 
   return {
     "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "TravelAgency"],
+    "@type": "LocalBusiness",
     "@id": `${seflekSiteUrl}/#organization`,
     name: content.companyName || "Şeflek Tur",
     legalName: "Şeflek Tur Turizm & Yolcu Taşımacılığı",

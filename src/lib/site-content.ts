@@ -621,6 +621,7 @@ export async function writeSiteContent(content: SiteContent) {
 
 export async function appendJsonRecord(file: "carrier" | "service", record: Record<string, string>) {
   if (await appendDatabaseRecord(file, record)) return;
+  if (shouldUseContentDatabase()) throw new Error("Başvuru kaydedilemedi. Lütfen tekrar deneyin veya iletişim bilgilerimizden bize ulaşın.");
 
   await ensureContentDir();
   const filePath = file === "carrier" ? carrierApplicationsPath : serviceRequestsPath;

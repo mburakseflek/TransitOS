@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      ...["/login","/site-admin","/transitos","/dashboard","/projects","/routes","/vehicles","/drivers","/subcontractors","/expenses","/finance","/earnings","/settings","/surveys","/calendar","/history","/maintenance","/anket"].map(path=>({source:`${path}/:path*`,headers:[{key:"X-Robots-Tag",value:"noindex, nofollow, noarchive"},{key:"Cache-Control",value:"private, no-store"}]})),
       {
         source: "/:path*",
         headers: [

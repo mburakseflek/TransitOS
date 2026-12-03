@@ -11,10 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const page = content.customPages.find((item) => item.slug === slug);
 
   if (!page) {
-    return createCorporateMetadata({
-      title: "Şeflek Tur",
-      path: "/seflektur"
-    });
+    notFound();
   }
 
   return createCorporateMetadata({

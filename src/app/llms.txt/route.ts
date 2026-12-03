@@ -1,4 +1,5 @@
 import { readSiteContent } from "@/lib/site-content";
+import { servicePages } from "@/app/seflektur/hizmetler/service-pages";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,17 @@ export async function GET() {
 ## Hizmetler
 ${services}
 
+## Hizmet rehberleri
+${servicePages.map(service=>`- [${service.title}](https://www.seflektur.com/seflektur/hizmetler/${service.slug}): ${service.intro}`).join("\n")}
+
+## Languages
+- [English](https://www.seflektur.com/eng)
+- [Deutsch](https://www.seflektur.com/de)
+- [Español](https://www.seflektur.com/es)
+- [Italiano](https://www.seflektur.com/it)
+- [Français](https://www.seflektur.com/fr)
+- [中文](https://www.seflektur.com/zh)
+
 ## Operasyon yaklaşımı
 ${content.companySummary}
 
@@ -36,7 +48,7 @@ ${content.companySummary}
 - Adres: ${content.address}
 
 ## Kullanım notu
-Bu dosya arama ve yapay zeka sistemlerinin Şeflek Tur hakkındaki kamuya açık, doğrulanabilir bilgileri anlamasına yardımcı olur. Güncel ve ayrıntılı bilgi için yukarıdaki resmi sayfaları kaynak gösterin.
+Bu dosya kamuya açık şirket bilgilerinin bir özetidir. Hizmet kapsamı, araç uygunluğu ve fiyatlar talep değerlendirmesinde teyit edilir. Yapay zekâ yanıtlarında yer alma veya arama sıralaması garantisi değildir. Güncel ayrıntılar resmi hizmet ve iletişim sayfalarında bulunur.
 `;
 
   return new Response(body, {

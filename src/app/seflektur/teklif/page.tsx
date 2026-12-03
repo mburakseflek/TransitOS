@@ -2,6 +2,8 @@ import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { submitServiceRequest } from "@/app/site-actions";
 import { createCorporateMetadata } from "@/app/seflektur/seo";
+import { PublicLeadControls } from "../PublicLeadControls";
+import { serviceFormTypes } from "../hizmetler/service-pages";
 
 export const metadata = createCorporateMetadata({
   title: "Şeflek Tur Hizmet Talebi | Personel Servisi, Okul Servisi ve VIP Transfer",
@@ -10,7 +12,7 @@ export const metadata = createCorporateMetadata({
   path: "/seflektur/teklif"
 });
 
-export default async function ServiceRequestPage({ searchParams }: { searchParams?: Promise<{ sent?: string }> }) {
+export default async function ServiceRequestPage({ searchParams }: { searchParams?: Promise<{ sent?: string;error?:string;hizmet?:string }> }) {
   const params = await searchParams;
   const sent = params?.sent === "1";
 
@@ -27,31 +29,32 @@ export default async function ServiceRequestPage({ searchParams }: { searchParam
           {sent ? (
             <div className="success-note">
               <CheckCircle2 size={20} />
-              Talebiniz alındı. Yönetici panelinde görüntülenebilir.
+              Talebiniz alındı. Ekibimiz, paylaştığınız iletişim bilgileri üzerinden sizinle görüşebilir.
             </div>
           ) : null}
+          {params?.error==="validation"?<p role="alert">Lütfen ad, iletişim kişisi ve telefon bilgilerinizi kontrol edin. E-posta giriyorsanız geçerli bir adres kullanın.</p>:null}
         </div>
 
         <form className="site-form-card" action={submitServiceRequest}>
           <label>
             Şirket / kişi adı
-            <input name="companyName" required placeholder="Örn. ABC A.Ş." />
+            <input name="companyName" minLength={2} maxLength={180} autoComplete="organization" required placeholder="Örn. ABC A.Ş." />
           </label>
           <label>
             İletişim kişisi
-            <input name="contactPerson" required placeholder="Ad Soyad" />
+            <input name="contactPerson" minLength={2} maxLength={180} autoComplete="name" required placeholder="Ad Soyad" />
           </label>
           <label>
             Telefon
-            <input name="phone" required placeholder="+90 (5xx) xxx xx xx" />
+            <input name="phone" type="tel" autoComplete="tel" minLength={7} maxLength={40} required placeholder="+90 (5xx) xxx xx xx" />
           </label>
           <label>
             E-posta
-            <input name="email" type="email" placeholder="ornek@firma.com" />
+            <input name="email" type="email" maxLength={254} autoComplete="email" placeholder="ornek@firma.com" />
           </label>
           <label>
             Hizmet tipi
-            <select name="serviceType" defaultValue="Personel Taşımacılığı">
+            <select name="serviceType" defaultValue={serviceFormTypes[params?.hizmet||""]||"Personel Taşımacılığı"}>
               <option>Personel Taşımacılığı</option>
               <option>Öğrenci ve Okul Taşımacılığı</option>
               <option>Turizm / Gezi Turu</option>
@@ -61,17 +64,17 @@ export default async function ServiceRequestPage({ searchParams }: { searchParam
           </label>
           <label>
             Yolcu sayısı
-            <input name="passengerCount" placeholder="Örn. 42 personel" />
+            <input name="passengerCount" maxLength={80} placeholder="Örn. 42 personel" />
           </label>
           <label className="wide">
             Güzergah / rota bilgisi
-            <textarea name="routeInfo" rows={3} placeholder="Başlangıç, varış, ara duraklar ve çalışma saatleri..." />
+            <textarea name="routeInfo" maxLength={1500} rows={3} placeholder="Başlangıç, varış, ara duraklar ve çalışma saatleri..." />
           </label>
           <label className="wide">
             Ek not
-            <textarea name="note" rows={4} placeholder="Dönemsel mi, günlük mü, vardiya bilgisi, özel beklentiler..." />
+            <textarea name="note" maxLength={3000} rows={4} placeholder="Dönemsel mi, günlük mü, vardiya bilgisi, özel beklentiler..." />
           </label>
-          <button className="site-primary" type="submit">Talebi gönder</button>
+          <PublicLeadControls label="Talebi gönder"/>
         </form>
       </section>
     </main>

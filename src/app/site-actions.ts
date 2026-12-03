@@ -3,6 +3,7 @@ import { normalizeAppearance } from "@/lib/site-appearance";
 import { normalizeSiteTranslations } from "@/lib/site-translations";
 import { normalizeDesignBlocks } from "@/lib/design-blocks";
 import { normalizeVisualEdits } from "@/lib/visual-editor";
+import { serviceLeadSchema,carrierLeadSchema,publicLeadValues } from "@/lib/public-leads";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -163,29 +164,17 @@ export async function saveSiteContent(formData: FormData) {
 }
 
 export async function submitCarrierApplication(formData: FormData) {
-  await appendJsonRecord("carrier", {
-    companyName: text(formData, "companyName"),
-    authorizedPerson: text(formData, "authorizedPerson"),
-    phone: text(formData, "phone"),
-    email: text(formData, "email"),
-    city: text(formData, "city"),
-    vehicleCount: text(formData, "vehicleCount"),
-    vehicleTypes: text(formData, "vehicleTypes"),
-    note: text(formData, "note")
-  });
+  if(text(formData,"_website"))redirect("/seflektur/tasimacilar?sent=1");
+  const result=carrierLeadSchema.safeParse(publicLeadValues(formData,["companyName","authorizedPerson","phone","email","city","vehicleCount","vehicleTypes","note"]));
+  if(!result.success)redirect("/seflektur/tasimacilar?error=validation");
+  await appendJsonRecord("carrier",result.data);
   redirect("/seflektur/tasimacilar?sent=1");
 }
 
 export async function submitServiceRequest(formData: FormData) {
-  await appendJsonRecord("service", {
-    companyName: text(formData, "companyName"),
-    contactPerson: text(formData, "contactPerson"),
-    phone: text(formData, "phone"),
-    email: text(formData, "email"),
-    serviceType: text(formData, "serviceType"),
-    routeInfo: text(formData, "routeInfo"),
-    passengerCount: text(formData, "passengerCount"),
-    note: text(formData, "note")
-  });
+  if(text(formData,"_website"))redirect("/seflektur/teklif?sent=1");
+  const result=serviceLeadSchema.safeParse(publicLeadValues(formData,["companyName","contactPerson","phone","email","serviceType","routeInfo","passengerCount","note"]));
+  if(!result.success)redirect("/seflektur/teklif?error=validation");
+  await appendJsonRecord("service",result.data);
   redirect("/seflektur/teklif?sent=1");
 }

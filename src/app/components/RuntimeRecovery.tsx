@@ -75,14 +75,7 @@ export function RuntimeRecovery() {
     };
   }, []);
 
-  return (
-    <aside className="runtime-recovery-fallback" role="alert" aria-label="Sayfa kurtarma seçenekleri">
-      <strong>Sayfa görüntülenemedi</strong>
-      <span>Bağlantınız açık. Uygulamayı güvenli biçimde yeniden başlatabilirsiniz.</span>
-      <div>
-        <a href="">Sayfayı yenile</a>
-        <a href="/transitos/dashboard">Ana panele dön</a>
-      </div>
-    </aside>
-  );
+  // Actual error boundaries provide recovery UI. Never publish a false error
+  // message in otherwise healthy, server-rendered corporate pages.
+  return null;
 }

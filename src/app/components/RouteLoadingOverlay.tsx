@@ -72,6 +72,7 @@ export function RouteLoadingOverlay() {
     };
   }, []);
 
+  if (!visible) return null;
   return (
     <div
       className={`route-loader ${visible ? "show" : ""}`}

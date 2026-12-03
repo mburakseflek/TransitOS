@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { safeInternalPath } from "@/lib/safe-navigation";
 import type { Metadata } from "next";
 import { Auth01Panel, FloatingInput } from "@/app/components/RegistryInterfaceKit";
 import { LoginFormShell, LoginSubmitButton } from "@/app/login/LoginFormShell";
@@ -104,5 +105,5 @@ function SiteAdminLoginHeader() {
 }
 
 function safeNextPath(next?: string) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/transitos/dashboard";
+  return safeInternalPath(next);
 }

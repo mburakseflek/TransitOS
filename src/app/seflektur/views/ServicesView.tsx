@@ -4,6 +4,7 @@ import { ArrowRight, Bus, Clock3, MapPinned, Route, Sparkles, UsersRound } from 
 import { readSiteContent } from "@/lib/site-content";
 import { PageHero, SiteFooter, SiteHeader } from "@/app/seflektur/SiteChrome";
 import { createServiceJsonLd } from "@/app/seflektur/seo";
+import { servicePages } from "../hizmetler/service-pages";
 
 const serviceIcons = [UsersRound, Route, MapPinned, Clock3, Sparkles];
 
@@ -16,7 +17,7 @@ export default async function ServicesView({ locale = "tr" }: { locale?: Corpora
 
   return (
     <main lang={locale === "eng" ? "en" : locale === "zh" ? "zh-Hans" : locale} className="new-site-page paged-site corp-v2">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localizeCorporateJsonLd(createServiceJsonLd({ name: "İstanbul Personel Servisi ve Yolcu Taşımacılığı", description: "İstanbul'da personel servisi, okul servisi, turizm, organizasyon ve VIP transfer planlama hizmetleri.", path: "/seflektur/hizmetler", image: "/site-media/service-personnel.png", serviceTypes: ["Personel servisi", "Okul servisi", "VIP transfer", "Turizm taşımacılığı"] }), locale)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdStringify(localizeCorporateJsonLd(createServiceJsonLd({ name: "İstanbul Personel Servisi ve Yolcu Taşımacılığı", description: "İstanbul'da personel servisi, okul servisi, turizm, organizasyon ve VIP transfer planlama hizmetleri.", path: "/seflektur/hizmetler", image: "/site-media/service-personnel.png", serviceTypes: ["Personel servisi", "Okul servisi", "VIP transfer", "Turizm taşımacılığı"] }), locale)) }} />
       <SiteHeader locale={locale} />
       <PageHero locale={locale}
         eyebrow={t("Hizmetler")}
@@ -28,9 +29,7 @@ export default async function ServicesView({ locale = "tr" }: { locale?: Corpora
 
       <section className="detail-card-grid">
         <nav className="service-intent-links" aria-label={t("Hizmet rehberleri")}>
-          <Link href={{ pathname: "/seflektur/hizmetler/personel-servisi" }}>{t("Personel servisi")}</Link>
-          <Link href={{ pathname: "/seflektur/hizmetler/okul-servisi" }}>{t("Okul servisi")}</Link>
-          <Link href={{ pathname: "/seflektur/hizmetler/vip-transfer" }}>{t("VIP transfer")}</Link>
+          {servicePages.map(service=><Link key={service.slug} href={`/seflektur/hizmetler/${service.slug}`} hrefLang="tr" lang="tr">{service.title}</Link>)}
         </nav>
         {content.services.map((service, index) => {
           const Icon = serviceIcons[index % serviceIcons.length];
@@ -70,3 +69,4 @@ export default async function ServicesView({ locale = "tr" }: { locale?: Corpora
 }
 
 import { DesignBlocks } from "../DesignBlocks";
+import { jsonLdStringify } from "@/lib/corporate-seo";

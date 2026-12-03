@@ -15,9 +15,10 @@ export default async function LocalizedCorporateLayout({ children, params }: { c
   const content=await readSiteContent();
   return <>
     <style>{appearanceCss(content.appearance)}</style>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(createOrganizationJsonLd(content))}} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({...websiteJsonLd,url:`https://www.seflektur.com/${locale}`,inLanguage:locale==="eng"?"en":locale})}} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLdStringify(createOrganizationJsonLd(content))}} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLdStringify({...websiteJsonLd,url:`https://www.seflektur.com/${locale}`,inLanguage:locale==="eng"?"en":locale})}} />
     <SiteVisitTracker /><WelcomeIntro copy={controlCopy(locale as CorporateLocale)} />{children}
     <VisualEdits edits={content.visualEdits} />
   </>;
 }
+import { jsonLdStringify } from "@/lib/corporate-seo";

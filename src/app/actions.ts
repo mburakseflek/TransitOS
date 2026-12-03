@@ -1,4 +1,5 @@
 "use server";
+import { safeInternalPath } from "@/lib/safe-navigation";
 
 import bcrypt from "bcryptjs";
 import { randomUUID } from "node:crypto";
@@ -58,7 +59,7 @@ function optionalId(formData: FormData, key: string) {
 
 function returnTo(formData: FormData, fallback: string) {
   const value = text(formData, "_returnTo");
-  return (value.startsWith("/") && !value.startsWith("//") ? value : fallback) as any;
+  return safeInternalPath(value,fallback) as any;
 }
 
 function dateValue(formData: FormData, key: string) {

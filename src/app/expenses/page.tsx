@@ -4,7 +4,7 @@ import { AppShell, DeleteButton, Field, ModalAction, SubmitButton } from "@/app/
 import { ExpenseReport } from "@/app/components/FinancialDocumentView";
 import { ExpenseVehiclePicker } from "@/app/components/ExpenseVehiclePicker";
 import { AddCashDisclosure } from "@/app/components/RegistryInterfaceKit";
-import { MoneyInput } from "@/app/components/MoneyInput";
+import { ExpenseAmount } from "@/app/components/ExpenseAmount";
 import { PeriodFilter } from "@/app/components/PeriodFilter";
 import { PrintReportButton } from "@/app/components/PrintReportButton";
 import { createExpense, deleteExpense, updateExpense } from "@/app/actions";
@@ -151,7 +151,7 @@ function ExpenseFields({
         <select name="category" defaultValue={expense?.category ?? "ADVANCE"}>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
       </Field>
       <Field label="Tarih" hint="Giderin ait olduğu ay."><input name="expenseDate" type="date" defaultValue={dateInputValue(expense?.expenseDate)} required /></Field>
-      <Field label="Tutar" hint="Binlik ayırıcı otomatik nokta, kuruş için virgül kullanılır."><MoneyInput name="amount" label="₺ Gider tutarı" defaultValue={expense ? Number(expense.amount) : 0} required /></Field>
+      <ExpenseAmount defaultAmount={expense ? Number(expense.amount) : 0} />
       <Field label="Açıklama" hint="Fiş, işlem veya not bilgisi."><textarea name="notes" defaultValue={expense?.notes ?? ""} rows={3} /></Field>
     </>
   );

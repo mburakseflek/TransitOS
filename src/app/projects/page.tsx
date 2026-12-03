@@ -34,7 +34,7 @@ import { readSessionToken } from "@/lib/auth";
 import { formatTRY } from "@/lib/format";
 import { parsePeriod, periodDateWhere } from "@/lib/period";
 import { assignmentAccessWhere, canEditOperations, isManager, isProjectOwner, isSubcontractor, projectAccessWhere, routeAccessWhere, vehicleAccessWhere } from "@/lib/permissions";
-import { mapToEquivalentWeekday } from "@/lib/monthly-transfer";
+import { buildMonthlyTransferPlan } from "@/lib/monthly-transfer";
 
 export const dynamic = "force-dynamic";
 
@@ -379,18 +379,21 @@ function PreviousMonthTransfer({ route, projectId, targetMonth, returnTo, source
     currentByTime.set(key, list);
   }
 
-  const rows = sourceAssignments.map((assignment) => {
+  const transferPlan=buildMonthlyTransferPlan(sourceAssignments,targetYear,targetMonthNumber-1);
+  const plannedSlotCounts=new Map<string,number>();
+  for(const candidate of transferPlan){const key=`${dateInputValue(candidate.targetDate)}|${timeInputValue(candidate.assignment.serviceTime)}`;plannedSlotCounts.set(key,(plannedSlotCounts.get(key)||0)+1);}
+  const rows = transferPlan.map(({assignment,targetDate,repeated,selectionKey}) => {
     const day = assignment.serviceDate.getDate();
-    const targetDate = mapToEquivalentWeekday(assignment.serviceDate, targetYear, targetMonthNumber - 1);
-    if (!targetDate) return { assignment, day, targetDate: null, exactDuplicate: false, vehicleConflict: false, routeSlotConflict: false };
     const sameTime = currentByTime.get(`${dateInputValue(targetDate)}|${timeInputValue(assignment.serviceTime)}`) ?? [];
     return {
       assignment,
       day,
       targetDate,
+      repeated,
+      selectionKey,
       exactDuplicate: sameTime.some((candidate) => candidate.routeId === route.id && candidate.vehicleId === assignment.vehicleId && candidate.direction === assignment.direction),
       vehicleConflict: sameTime.some((candidate) => candidate.vehicleId === assignment.vehicleId),
-      routeSlotConflict: sameTime.some((candidate) => candidate.routeId === route.id)
+      routeSlotConflict: sameTime.some((candidate) => candidate.routeId === route.id) || (plannedSlotCounts.get(`${dateInputValue(targetDate)}|${timeInputValue(assignment.serviceTime)}`)||0)>1
     };
   });
   const selectableCount = rows.filter((row) => row.targetDate && !row.exactDuplicate && !row.vehicleConflict).length;
@@ -419,7 +422,7 @@ function PreviousMonthTransfer({ route, projectId, targetMonth, returnTo, source
           <ShieldCheck size={22} aria-hidden="true" />
           <div>
             <strong>{previousMonthTitle} → {targetMonthTitle}</strong>
-            <p>Haftanın günü ve ay içindeki sırası korunur. {selectableCount} kayıt aktarılabilir{blockedCount ? `, ${blockedCount} kayıt güvenlik nedeniyle kapalı` : ""}.</p>
+            <p>Haftanın günü ve ay içindeki sırası korunur. Hedef ayın ek haftası, önceki ayın aynı gündeki son servisleriyle tamamlanır; bu kayıtlar ayrıca işaretlidir. {selectableCount} kayıt aktarılabilir{blockedCount ? `, ${blockedCount} kayıt güvenlik nedeniyle kapalı` : ""}.</p>
           </div>
         </div>
 
@@ -430,11 +433,11 @@ function PreviousMonthTransfer({ route, projectId, targetMonth, returnTo, source
               const blocked = !row.targetDate || row.exactDuplicate || row.vehicleConflict;
               const repeatedDay = (sameDayCounts.get(row.day) ?? 0) > 1;
               return (
-                <label className={`transfer-row ${blocked ? "is-blocked" : row.routeSlotConflict ? "has-warning" : ""}`} key={row.assignment.id}>
+                <label className={`transfer-row ${blocked ? "is-blocked" : row.routeSlotConflict ? "has-warning" : ""}`} key={row.selectionKey}>
                   <input
                     type="checkbox"
                     name="sourceAssignmentIds"
-                    value={row.assignment.id}
+                    value={row.selectionKey}
                     defaultChecked={!blocked && !row.routeSlotConflict}
                     disabled={blocked}
                   />
@@ -443,6 +446,7 @@ function PreviousMonthTransfer({ route, projectId, targetMonth, returnTo, source
                     <span>{formatServiceTime(row.assignment.serviceTime)} · {row.assignment.vehicle.fleetNumber} · {serviceDirectionTitle(row.assignment.direction)}</span>
                   </span>
                   <span className="transfer-row-status">
+                    {row.repeated ? <span className="badge blue">Ek hafta · son haftadan tekrar</span> : null}
                     {!row.targetDate ? <span className="badge gray">Bu ayda gün yok</span> : null}
                     {row.exactDuplicate ? <span className="badge gray">Zaten mevcut</span> : null}
                     {!row.exactDuplicate && row.vehicleConflict ? <span className="badge red"><AlertTriangle size={13} /> Araç çakışıyor</span> : null}

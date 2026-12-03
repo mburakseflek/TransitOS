@@ -10,7 +10,8 @@ import { prisma } from "@/lib/db";
 import { formatPhoneTR, monthKey, normalizePhoneDigitsTR, parseTurkishMoney } from "@/lib/format";
 import { readSessionToken } from "@/lib/auth";
 import { expenseCategoryTitle, serviceDirectionTitle } from "@/lib/labels";
-import { mapToEquivalentWeekday } from "@/lib/monthly-transfer";
+import { buildMonthlyTransferPlan } from "@/lib/monthly-transfer";
+import { expenseGrossBasis,percentageExpenseAmount } from "@/lib/expense-percentage";
 import { recordAudit } from "@/lib/audit";
 import {
   assignmentAccessWhere,
@@ -846,7 +847,6 @@ export async function copyPreviousMonthAssignments(formData: FormData) {
       where: {
         routeId,
         serviceDate: { gte: previousStart, lte: previousEnd },
-        ...(selectedSourceIds.length ? { id: { in: selectedSourceIds } } : { id: "__none__" })
       },
       orderBy: [{ serviceDate: "asc" }, { serviceTime: "asc" }]
     }),
@@ -862,9 +862,10 @@ export async function copyPreviousMonthAssignments(formData: FormData) {
   const seriesIds = new Map<string, string>();
   const records: Prisma.ServiceAssignmentCreateManyInput[] = [];
 
-  for (const item of source) {
-    const serviceDate = mapToEquivalentWeekday(item.serviceDate, target.startDate.getFullYear(), target.startDate.getMonth());
-    if (!serviceDate) continue;
+  const plan=buildMonthlyTransferPlan(source,target.startDate.getFullYear(),target.startDate.getMonth());
+  for (const candidate of plan) {
+    const {assignment:item,targetDate:serviceDate}=candidate;
+    if(!selectedSourceIds.includes(candidate.selectionKey) && !(selectedSourceIds.includes(item.id)&&!candidate.repeated))continue;
     const serviceTime = new Date(serviceDate);
     serviceTime.setHours(item.serviceTime.getHours(), item.serviceTime.getMinutes(), 0, 0);
     const key = `${routeId}|${dateKey(serviceDate)}|${item.vehicleId}|${item.direction}|${serviceTime.getHours()}:${serviceTime.getMinutes()}`;
@@ -877,7 +878,7 @@ export async function copyPreviousMonthAssignments(formData: FormData) {
     if (!seriesIds.has(sourceSeries)) seriesIds.set(sourceSeries, randomUUID());
     records.push({
       seriesId: seriesIds.get(sourceSeries),
-      submissionKey: `monthly-transfer:${routeId}:${target.monthKey}:${item.id}`,
+      submissionKey: candidate.repeated ? `monthly-transfer:${routeId}:${target.monthKey}:${item.id}:${dateKey(serviceDate)}` : `monthly-transfer:${routeId}:${target.monthKey}:${item.id}`,
       projectId: route.projectId,
       routeId,
       vehicleId: item.vehicleId,
@@ -892,6 +893,7 @@ export async function copyPreviousMonthAssignments(formData: FormData) {
     });
     existingKeys.add(key);
     occupiedVehicleSlots.add(vehicleSlotKey);
+    occupiedRouteSlots.add(`${dateKey(serviceDate)}|${routeId}|${serviceTime.getHours()}:${serviceTime.getMinutes()}`);
   }
 
   if (records.length) await prisma.serviceAssignment.createMany({ data: records, skipDuplicates: true });
@@ -1308,20 +1310,33 @@ export async function cancelProjectInvoiceDocument(formData: FormData) {
   redirect(returnTo(formData, "/transitos/earnings"));
 }
 
+async function expenseCalculation(formData:FormData,subcontractorId:string,vehicleId:string|null,date:Date){
+  if(text(formData,"amountMode")!=="percentage")return {amount:moneyValue(formData,"amount"),notes:optional(formData,"notes")};
+  if(optionalId(formData,"vehicleId")&&!vehicleId)throw new Error("Araç seçilen taşerona ait değil.");
+  const gross=await expenseGrossBasis(subcontractorId,vehicleId,date);
+  if(gross.lte(0))throw new Error("Seçilen ay ve araç kapsamında brüt hakediş bulunmuyor.");
+  const amount=percentageExpenseAmount(gross,text(formData,"percentageRate"));
+  if(amount.lte(0))throw new Error("Hesaplanan gider en az 0,01 TL olmalıdır.");
+  const explanation=`Yüzde gider hesabı: %${text(formData,"percentageRate")} × ${gross.toFixed(2)} TL brüt = ${amount.toFixed(2)} TL (${monthKey(date)}; ${vehicleId?"seçili araç":"taşeron geneli"}; kayıt anında sabit).`;
+  const notes=(optional(formData,"notes")||"").split("\n").filter(line=>!line.startsWith("Yüzde gider hesabı:")).join("\n");
+  return {amount,notes:[explanation,notes].filter(Boolean).join("\n")};
+}
+
 export async function createExpense(formData: FormData) {
   const user = await requireUserManager();
   const expenseDate = dateValue(formData, "expenseDate");
   const subcontractorId = text(formData, "subcontractorId");
   const vehicleId = await expenseVehicleId(subcontractorId, optionalId(formData, "vehicleId"));
+  const calculation=await expenseCalculation(formData,subcontractorId,vehicleId,expenseDate);
   const expense = await prisma.expense.create({
     data: {
       subcontractorId,
       vehicleId,
       category: expenseCategory(formData),
-      amount: moneyValue(formData, "amount"),
+      amount: calculation.amount,
       expenseDate,
       monthKey: monthKey(expenseDate),
-      notes: optional(formData, "notes")
+      notes: calculation.notes
     }
   });
   await recordAudit(user, { action: "CREATE", entityType: "EXPENSE", entityId: expense.id, summary: `${monthKey(expenseDate)} dönemine yeni gider eklendi`, metadata: { amount: Number(expense.amount) } });
@@ -1333,16 +1348,17 @@ export async function updateExpense(formData: FormData) {
   const expenseDate = dateValue(formData, "expenseDate");
   const subcontractorId = text(formData, "subcontractorId");
   const vehicleId = await expenseVehicleId(subcontractorId, optionalId(formData, "vehicleId"));
+  const calculation=await expenseCalculation(formData,subcontractorId,vehicleId,expenseDate);
   await prisma.expense.update({
     where: { id: text(formData, "id") },
     data: {
       subcontractorId,
       vehicleId,
       category: expenseCategory(formData),
-      amount: moneyValue(formData, "amount"),
+      amount: calculation.amount,
       expenseDate,
       monthKey: monthKey(expenseDate),
-      notes: optional(formData, "notes")
+      notes: calculation.notes
     }
   });
   await recordAudit(user, { action: "UPDATE", entityType: "EXPENSE", entityId: text(formData, "id"), summary: "Gider kaydı güncellendi" });
